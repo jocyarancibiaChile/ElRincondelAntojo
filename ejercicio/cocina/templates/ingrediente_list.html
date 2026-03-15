@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Ingredientes — El Rincón del Antojo{% endblock %}
+
+{% block titulo %}
+<h1>Ingredientes</h1>
+<p>Listado completo de ingredientes disponibles.</p>
+{% endblock %}
+
+{% block contenido %}
+
+<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;">
+    <div>
+        <div class="section-label">Despensa</div>
+        <div class="section-title" style="margin-bottom:0;">Todos los ingredientes</div>
+    </div>
+    <a href="{% url 'ingrediente_create' %}" class="btn-primary-elegant">+ Nuevo ingrediente</a>
+</div>
+
+<table class="table-elegant" id="tablaIngredientes">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Unidad</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for ingrediente in ingredientes %}
+        <tr>
+            <td>
+                <a href="{% url 'ingrediente_detail' ingrediente.id %}">{{ ingrediente.nombre }}</a>
+            </td>
+            <td>
+                <span class="badge-elegant">{{ ingrediente.unidad }}</span>
+            </td>
+            <td>
+                <a href="{% url 'ingrediente_detail' ingrediente.id %}" class="btn-secondary-elegant" style="padding:0.4rem 1rem;font-size:0.75rem;">Ver detalle</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr class="empty-row">
+            <td colspan="3">No hay ingredientes registrados. <a href="{% url 'ingrediente_create' %}">Agrega el primero</a>.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function () {
+        $('#tablaIngredientes').DataTable({
+            pageLength: 10,
+            language: {
+                search: "Buscar:",
+                lengthMenu: "Mostrar _MENU_ ingredientes",
+                info: "Mostrando _START_ a _END_ de _TOTAL_ ingredientes",
+                infoEmpty: "Sin ingredientes disponibles",
+                infoFiltered: "(filtrado de _MAX_ ingredientes)",
+                zeroRecords: "No se encontraron ingredientes",
+                paginate: { first: "«", last: "»", next: "›", previous: "‹" }
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}El Rincón del Antojo{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="//cdn.datatables.net/2.3.7/css/dataTables.dataTables.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script src="https://code.jquery.com/jquery-4.0.0.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.datatables.net/2.3.7/js/dataTables.min.js"></script>
+
+    <style>
+        :root {
+            --cream:    #FDFAF6;
+            --cream2:   #F0EBE3;
+            --ink:      #1C1C1C;
+            --ink-soft: #5C5650;
+            --gold:     #D4A843;
+            --gold-lt:  #F0D898;
+            --tomato:   #E8472A;
+            --sage:     #5A8A6A;
+            --sage-lt:  #EBF4EE;
+            --paprika:  #C0392B;
+            --mustard:  #D4881F;
+            --sky:      #2E86C1;
+            --white:    #FFFFFF;
+            --border:   #E2DAD0;
+            --shadow:   0 2px 20px rgba(26,26,26,0.07);
+            --shadow-lg:0 8px 40px rgba(26,26,26,0.13);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--cream);
+            color: var(--ink);
+            min-height: 100vh;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        /* ── TOPBAR ── */
+        .topbar {
+            background: linear-gradient(90deg, var(--tomato) 0%, var(--mustard) 50%, var(--sage) 100%);
+            color: #fff;
+            text-align: center;
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 0.55rem;
+            font-weight: 600;
+        }
+
+        /* ── NAVBAR ── */
+        .site-nav {
+            background: var(--white);
+            border-bottom: 3px solid var(--cream2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+        .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 68px;
+        }
+        .site-brand {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--ink);
+            text-decoration: none;
+            letter-spacing: 0.02em;
+            line-height: 1;
+        }
+        .site-brand em { color: var(--tomato); font-style: italic; }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 0.2rem;
+            list-style: none;
+        }
+        .nav-menu a {
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+            text-decoration: none;
+            padding: 0.5rem 0.9rem;
+            border-radius: 6px;
+            transition: color 0.2s, background 0.2s;
+        }
+        .nav-menu a:hover { color: var(--tomato); background: #FEF0ED; }
+        .nav-menu a.active { color: var(--tomato); background: #FEF0ED; }
+
+        .nav-sep { width: 1px; height: 18px; background: var(--border); margin: 0 0.3rem; }
+
+        .btn-nav-primary {
+            background: var(--tomato) !important;
+            color: var(--white) !important;
+            padding: 0.45rem 1.1rem !important;
+            border-radius: 6px !important;
+            font-size: 0.8rem !important;
+            font-weight: 700 !important;
+            transition: background 0.2s, transform 0.15s !important;
+        }
+        .btn-nav-primary:hover {
+            background: var(--paprika) !important;
+            transform: translateY(-1px) !important;
+        }
+        .btn-nav-green {
+            background: var(--sage) !important;
+            color: var(--white) !important;
+            padding: 0.45rem 1.1rem !important;
+            border-radius: 6px !important;
+            font-size: 0.8rem !important;
+            font-weight: 700 !important;
+            transition: background 0.2s, transform 0.15s !important;
+        }
+        .btn-nav-green:hover { background: #3d6b4f !important; transform: translateY(-1px) !important; }
+
+        /* Hamburger */
+        .nav-hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+        }
+        .nav-hamburger span {
+            display: block; width: 24px; height: 2px;
+            background: var(--ink); border-radius: 2px; transition: all 0.3s;
+        }
+
+        /* ── PAGE HEADER ── */
+        .page-header {
+            background: linear-gradient(135deg, #1C1C1C 0%, #2C1810 40%, #1A2E1F 100%);
+            color: var(--white);
+            padding: 4rem 2rem 3.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .page-header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 80% 20%, rgba(212,168,67,0.25) 0%, transparent 50%),
+                radial-gradient(ellipse at 10% 80%, rgba(232,71,42,0.2) 0%, transparent 45%),
+                radial-gradient(ellipse at 50% 50%, rgba(90,138,106,0.15) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        /* Decorative dots pattern */
+        .page-header::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 320px; height: 100%;
+            background-image: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
+            background-size: 24px 24px;
+            pointer-events: none;
+        }
+        .page-header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        .page-header .overline {
+            font-size: 0.72rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--gold);
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .page-header .overline::before,
+        .page-header .overline::after {
+            content: '';
+            display: block;
+            width: 20px;
+            height: 1px;
+            background: var(--gold);
+        }
+        .page-header h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2.4rem, 5vw, 3.8rem);
+            font-weight: 600;
+            line-height: 1.1;
+            margin-bottom: 0.75rem;
+        }
+        .page-header p {
+            color: rgba(255,255,255,0.65);
+            font-size: 0.95rem;
+            max-width: 480px;
+        }
+        .header-line {
+            display: flex;
+            gap: 6px;
+            margin: 1.2rem 0;
+        }
+        .header-line span {
+            display: block;
+            height: 3px;
+            border-radius: 3px;
+        }
+        .header-line span:nth-child(1) { width: 36px; background: var(--tomato); }
+        .header-line span:nth-child(2) { width: 20px; background: var(--gold); }
+        .header-line span:nth-child(3) { width: 12px; background: var(--sage); }
+
+        /* ── MAIN WRAPPER ── */
+        .main-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem 5rem;
+        }
+
+        /* ── SECTION LABEL ── */
+        .section-label {
+            font-size: 0.72rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--tomato);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        .section-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 2rem;
+        }
+
+        /* ── TABLE ── */
+        .table-elegant {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: var(--white);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+        .table-elegant thead tr {
+            background: linear-gradient(90deg, var(--ink) 0%, #2C1810 100%);
+        }
+        .table-elegant thead th {
+            color: var(--gold-lt);
+            font-size: 0.72rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            font-weight: 600;
+            padding: 1rem 1.4rem;
+            border: none;
+        }
+        .table-elegant tbody td {
+            padding: 1rem 1.4rem;
+            border-bottom: 1px solid var(--cream2);
+            color: var(--ink-soft);
+            font-size: 0.93rem;
+            vertical-align: middle;
+        }
+        .table-elegant tbody tr:last-child td { border-bottom: none; }
+        .table-elegant tbody tr { transition: background 0.15s; }
+        .table-elegant tbody tr:hover { background: #FEF9F2; }
+        .table-elegant a {
+            color: var(--ink);
+            font-weight: 700;
+            text-decoration: none;
+            border-bottom: 2px solid var(--gold-lt);
+            transition: border-color 0.2s, color 0.2s;
+        }
+        .table-elegant a:hover { color: var(--tomato); border-color: var(--tomato); }
+
+        .empty-row td {
+            text-align: center;
+            color: var(--ink-soft);
+            font-style: italic;
+            padding: 3rem !important;
+        }
+        .empty-row a { color: var(--tomato); border-color: var(--gold-lt); }
+
+        /* ── BADGES ── */
+        .badge-elegant {
+            display: inline-block;
+            background: var(--cream2);
+            color: var(--ink-soft);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 0.3rem 0.75rem;
+            border-radius: 50px;
+        }
+        .badge-tomato  { background: #FDEEEA; color: var(--tomato); }
+        .badge-sage    { background: var(--sage-lt); color: var(--sage); }
+        .badge-gold    { background: #FDF3DC; color: var(--mustard); }
+        .badge-sky     { background: #E8F4FC; color: var(--sky); }
+
+        /* ── FORM ── */
+        .form-card {
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            padding: 2.5rem;
+            max-width: 600px;
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--tomato);
+        }
+        .form-card p { margin-bottom: 1.3rem; }
+        .form-card label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+            margin-bottom: 0.4rem;
+        }
+        .form-card input,
+        .form-card select,
+        .form-card textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.93rem;
+            color: var(--ink);
+            background: var(--cream);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+        .form-card input:focus,
+        .form-card select:focus,
+        .form-card textarea:focus {
+            border-color: var(--tomato);
+            box-shadow: 0 0 0 3px rgba(232,71,42,0.12);
+            background: var(--white);
+        }
+
+        /* ── BUTTONS ── */
+        .btn-primary-elegant {
+            background: linear-gradient(135deg, var(--tomato), var(--paprika));
+            color: var(--white);
+            border: none;
+            padding: 0.85rem 2.2rem;
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 4px 14px rgba(232,71,42,0.35);
+        }
+        .btn-primary-elegant:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(232,71,42,0.45);
+            color: var(--white);
+        }
+        .btn-secondary-elegant {
+            background: transparent;
+            color: var(--ink-soft);
+            border: 1.5px solid var(--border);
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-secondary-elegant:hover {
+            border-color: var(--ink);
+            color: var(--ink);
+            background: var(--cream2);
+        }
+
+        /* ── FOOTER ── */
+        .site-footer {
+            background: linear-gradient(135deg, #1C1C1C 0%, #2C1810 60%, #1A2E1F 100%);
+            color: rgba(255,255,255,0.45);
+            text-align: center;
+            padding: 2.5rem 1rem;
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+        }
+        .site-footer strong {
+            color: var(--gold);
+            font-style: italic;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem;
+        }
+        .footer-dots {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+        .footer-dots span {
+            width: 8px; height: 8px; border-radius: 50%;
+        }
+
+        /* ── FADE IN ── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .fade-up   { animation: fadeUp 0.5s ease both; }
+        .fade-up-2 { animation: fadeUp 0.5s 0.1s ease both; }
+        .fade-up-3 { animation: fadeUp 0.5s 0.2s ease both; }
+
+        /* ── INGREDIENT BANNER ── */
+        .ingredient-banner {
+            background: var(--cream2);
+            padding: 2rem 0;
+            overflow: hidden;
+            border-bottom: 1px solid var(--border);
+        }
+        .banner-label {
+            text-align: center;
+            font-size: 0.7rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+        }
+        .banner-track-wrap {
+            overflow: hidden;
+            position: relative;
+        }
+        /* fade edges */
+        .banner-track-wrap::before,
+        .banner-track-wrap::after {
+            content: '';
+            position: absolute;
+            top: 0; bottom: 0;
+            width: 120px;
+            z-index: 2;
+            pointer-events: none;
+        }
+        .banner-track-wrap::before { left: 0;  background: linear-gradient(to right, var(--cream2), transparent); }
+        .banner-track-wrap::after  { right: 0; background: linear-gradient(to left,  var(--cream2), transparent); }
+
+        .banner-track {
+            display: flex;
+            gap: 1rem;
+            width: max-content;
+            animation: scrollBanner 30s linear infinite;
+        }
+        .banner-track:hover { animation-play-state: paused; }
+
+        @keyframes scrollBanner {
+            from { transform: translateX(0); }
+            to   { transform: translateX(-50%); }
+        }
+
+        .banner-card {
+            flex-shrink: 0;
+            width: 160px;
+            height: 160px;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .banner-card:hover {
+            transform: scale(1.06) rotate(-1deg);
+            box-shadow: 0 10px 28px rgba(0,0,0,0.18);
+            z-index: 3;
+        }
+        .banner-card img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .banner-card .card-chip {
+            position: absolute;
+            bottom: 8px; left: 8px;
+            background: rgba(0,0,0,0.55);
+            backdrop-filter: blur(6px);
+            color: #fff;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 0.25rem 0.6rem;
+            border-radius: 50px;
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 768px) {
+            .nav-hamburger { display: flex; }
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 68px; left: 0; right: 0;
+                background: var(--white);
+                border-top: 1px solid var(--border);
+                flex-direction: column;
+                padding: 1rem;
+                gap: 0.2rem;
+                box-shadow: var(--shadow-lg);
+            }
+            .nav-menu.open { display: flex; }
+            .nav-menu a { width: 100%; padding: 0.7rem 1rem; }
+            .nav-sep { display: none; }
+            .main-wrapper { padding: 2rem 1rem 4rem; }
+            .form-card { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP BAR -->
+    <div class="topbar">🍅 El Rincón del Antojo &nbsp;·&nbsp; Recetas con alma &nbsp;🌿</div>
+
+    <!-- NAVBAR -->
+    <nav class="site-nav">
+        <div class="nav-inner">
+            <a href="{% url 'index' %}" class="site-brand">El Rincón <em>del Antojo</em></a>
+
+            <button class="nav-hamburger" id="navHamburger">
+                <span></span><span></span><span></span>
+            </button>
+
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="{% url 'index' %}">Inicio</a></li>
+                <div class="nav-sep"></div>
+                <li><a href="{% url 'ingrediente_list' %}">🥕 Ingredientes</a></li>
+                <li><a href="{% url 'ingrediente_create' %}" class="btn-nav-green">+ Ingrediente</a></li>
+                <div class="nav-sep"></div>
+                <li><a href="{% url 'receta_list' %}">📋 Recetas</a></li>
+                <li><a href="{% url 'receta_create' %}" class="btn-nav-primary">+ Receta</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- PAGE HEADER -->
+    <header class="page-header">
+        <div class="page-header-inner fade-up">
+            <span class="overline">Haz magia con lo que tienes.</span>
+            {% block titulo %}
+            <h1>Bienvenido</h1>
+            {% endblock %}
+            <div class="header-line">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- INGREDIENT BANNER -->
+    <section class="ingredient-banner">
+        <div class="banner-label">✦ Ingredientes frescos de temporada ✦</div>
+        <div class="banner-track-wrap">
+            <div class="banner-track" id="bannerTrack">
+
+                <!-- TOMATE -->
+                <div class="banner-card">
+                    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+                        <rect width="160" height="160" fill="#FFF0ED"/>
+                        <circle cx="80" cy="90" r="48" fill="#E8472A"/>
+                        <ellipse cx="80" cy="90" rx="48" ry="46" fill="#E8472A"/>
+                        <path d="M60 88 Q80 72 100 88 Q80 110 60 88Z" fill="#C0392B" opacity="0.4"/>
+                        <rect x="77" y="42" width="6" height="22" rx="3" fill="#5A8A6A"/>
+                        <path d="M80 42 Q95 30 105 38" stroke="#5A8A6A" stroke-width="4" fill="none" stroke-linecap="round"/>
+                        <path d="M80 42 Q65 32 55 42" stroke="#5A8A6A" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="68" cy="80" rx="6" ry="10" fill="#FF7B6B" opacity="0.5" transform="rotate(-20 68 80)"/>
+                    </svg>
+                    <span class="card-chip">🍅 Tomate</span>
+                </div>
+
+                <!-- ZANAHORIA -->
+                <div class="banner-card">
+                    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+                        <rect width="160" height="160" fill="#FFF6ED"/>
+                        <path d="M80 40 Q100 60 95 110 Q80 130 65 110 Q60 60 80 40Z" fill="#E8840A"/>
+                        <path d="M75 55 Q85 55 85 70" stroke="#D4881F" stroke-width="2" fill="none"/>
+                        <path d="M72 75 Q88 75 87 88" stroke="#D4881F" stroke-width="2" fill="none"/>
+                        <path d="M73 95 Q87 95 86 105" stroke="#D4881F" stroke-width="2" fill="none"/>
+                        <path d="M80 40 Q68 20 55 15" stroke="#5A8A6A" stroke-width="5" fill="none" stroke-linecap="round"/>
+                        <path d="M80 40 Q80 18 80 10" stroke="#5A8A6A" stroke-width="5" fill="none" stroke-linecap="round"/>
+                        <path d="M80 40 Q92 22 100 18" stroke="#5A8A6A" stroke-width="4" fill="none" stroke-linecap="round"/>
+                        <path d="M80 40 Q60 25 50 28" stroke="#5A8A6A" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    </svg>
+                    <span class="card-chip">🥕 Zanahoria</span>
+                </div>
+
+                <!-- LIMÓN -->
+                <div class="banner-card">
+                    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+                        <rect width="160" height="160" fill="#FFFBE6"/>
+                        <ellipse cx="80" cy="85" rx="52" ry="46" fill="#F7D000"/>
+                        <ellipse cx="80" cy="85" rx="52" ry="46" fill="url(#lemonGrad)"/>
+                        <defs>
+                            <radialGradient id="lemonGrad" cx="40%" cy="35%">
+                                <stop offset="0%" stop-color="#FFE84D"/>
+                                <stop offset="100%" stop-color="#D4A843"/>
+                            </radialGradient>
+                        </defs>
+                        <ellipse cx="62" cy="72" rx="10" ry="16" fill="#FFE84D" opacity="0.5" transform="rotate(-30 62 72)"/>
+                        <path d="M28 85 Q80 60 132 85" stroke="#D4A843" stroke-width="1.5" fill="none" opacity="0.4"/>
+                        <path d="M32 95 Q80 72 128 95" stroke="#D4A843" stroke-width="1.5" fill="none" opacity="0.4"/>
+                        <path d="M80 39 Q88 28 96 30" stroke="#5A8A6A" stroke-width="4" fill="none" stroke-linecap="round"/>
+                        <circle cx="80" cy="40" r="4" fill="#5A8A6A"/>
+                        <circle cx="80" cy="130" r="5" fill="#F0C800"/>
+                    </svg>
+                    <span class="card-chip">🍋 Limón</span>
+                </div>
+
+                <!-- AJO -->
+                <div class="banner-card">
+                    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+                        <rect width="160" height="160" fill="#F8F6F0"/>
+                        <ellipse cx="80" cy="95" rx="38" ry="42" fill="#F0EBE3"/>
+                        <ellipse cx="80" cy="95" rx="38" ry="42" fill="none" stroke="#D8D0C4" stroke-width="2"/>
+                        <ellipse cx="62" cy="88" rx="18" ry="28" fill="#EDE8E0" stroke="#D8D0C4" stroke-width="1.5"/>
+                        <ellipse cx="98" cy="88" rx="18" ry="28" fill="#EDE8E0" stroke="#D8D0C4" stroke-width="1.5"/>
+                        <ellipse cx="80" cy="82" rx="16" ry="30" fill="#F5F2EC" stroke="#D8D0C4" stroke-width="1.5"/>
+                        <path d="M62 60 Q68 40 80 35 Q92 40 98 60" stroke="#C5B99A" stroke-width="3" fill="none"/>
+                        <rect x="77" y="30" width="6" height="20" rx="3" fill="#5A8A6A"/>
+                        <path d="M65 88 Q62 75 65 65" stroke="#C5B99A" stroke-width="1.5" fill="none" opacity="0.6"/>
+                        <path d="M80 82 Q80 68 80 58" stroke="#C5B99A" stroke-width="1.5" fill="none" opacity="0.6"/>
+                        <path d="M95 88 Q98 75 95 65" stroke="#C5B99A" stroke-width="1.5" fill="none" opacity="0.6"/>
+                    </svg>
+                    <span class="card-chip">🧄 Ajo</span>
+                </div>
+
+                <!-- PIMENTÓN -->
+                <div class="banner-card">
+                    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+                        <rect width="160" height="160" fill="#F0F8F0"/>
+                        <path d="M55 75 Q45 55 55 40 Q65 28 80 35 Q95 28 105 40 Q115 55 105 75 Q105 115 80 125 Q55 115 55 75Z" fill="#E8472A"/>
+                        <path d="M55 75 Q45 55 55 40 Q65 28 80 35 Q95 28 105 40 Q115 55 105 75 Q105 115 80 125 Q55 115 55 75Z" fill="none" stroke="#C0392B" stroke-width="2"/>
+                        <path d="M80 35 Q70 50 68 75 Q68 100 80 115" stroke="#C0392B" stroke-width="2" fill="none" opacity="0.5"/>
+                        <path d="M80 35 Q90 50 92 75 Q92 100 80 115" stroke="#C0392B" stroke-width="2" fill="none" opacity="0.5"/>
+                        <ellipse cx="65" cy="65" rx="8" ry="14" fill="#FF6B4A" opacity="0.4" transform="rotate(-15 65 65)"/>
+                        <rect x="77" y="18" width="6" height="18" rx="3" fill="#5A8A6A"/>
+                        <path d="M80 18 Q92 8 100 14" stroke="#5A8A6A" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    </svg>
+                    <span class="card-chip">🌶 Pimentón</span>
+                </div>
+
+                <!-- CEBOLLA -->
+                <div class="banner-card">
+                    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+                        <rect width="160" height="160" fill="#FFF8F0"/>
+                        <ellipse cx="80" cy="95" rx="50" ry="45" fill="#C0392B"/>
+                        <ellipse cx="80" cy="95" rx="44" ry="39" fill="#E8472A"/>
+                        <path d="M36 90 Q80 70 124 90" stroke="#C0392B" stroke-width="2" fill="none" opacity="0.5"/>
+                        <path d="M38 100 Q80 82 122 100" stroke="#C0392B" stroke-width="2" fill="none" opacity="0.5"/>
+                        <path d="M42 110 Q80 94 118 110" stroke="#C0392B" stroke-width="2" fill="none" opacity="0.5"/>
+                        <ellipse cx="62" cy="85" rx="10" ry="16" fill="#FF6B4A" opacity="0.3" transform="rotate(-15 62 85)"/>
+                        <path d="M65 50 Q70 30 80 25 Q90 30 95 50" stroke="#7AB88A" stroke-width="4" fill="none"/>
+                        <path d="M80 25 Q80 10 80 5" stroke="#5A8A6A" stroke-width="5" fill="none" stroke-linecap="round"/>
+                        <path d="M72 35 Q60 22 52 28" stroke="#5A8A6A" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <path d="M88 35 Q100 22 108 28" stroke="#5A8A6A" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    </svg>
+                    <span class="card-chip">🧅 Cebolla</span>
+                </div>
+
+                <!-- PAPA -->
+                <div class="banner-card">
+                    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+                        <rect width="160" height="160" fill="#FDF8EE"/>
+                        <ellipse cx="80" cy="88" rx="55" ry="42" fill="#C9A84C" transform="rotate(-10 80 88)"/>
+                        <ellipse cx="80" cy="88" rx="55" ry="42" fill="#D4A843" transform="rotate(-10 80 88)" opacity="0.7"/>
+                        <ellipse cx="58" cy="78" rx="12" ry="18" fill="#E8C96A" opacity="0.4" transform="rotate(-20 58 78)"/>
+                        <circle cx="65" cy="72" r="4" fill="#8B6914" opacity="0.6"/>
+                        <circle cx="95" cy="85" r="3" fill="#8B6914" opacity="0.5"/>
+                        <circle cx="80" cy="105" r="3.5" fill="#8B6914" opacity="0.5"/>
+                        <circle cx="55" cy="95" r="3" fill="#8B6914" opacity="0.4"/>
+                        <circle cx="108" cy="72" r="2.5" fill="#8B6914" opacity="0.4"/>
+                    </svg>
+                    <span class="card-chip">🥔 Papa</span>
+                </div>
+
+                <!-- HUEVO -->
+                <div class="banner-card">
+                    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+                        <rect width="160" height="160" fill="#FFFDF5"/>
+                        <ellipse cx="80" cy="88" rx="40" ry="50" fill="#F5F0E8"/>
+                        <ellipse cx="80" cy="88" rx="40" ry="50" fill="none" stroke="#E8D5A3" stroke-width="2"/>
+                        <ellipse cx="70" cy="78" rx="12" ry="18" fill="#FFFFF0" opacity="0.5" transform="rotate(-20 70 78)"/>
+                        <circle cx="80" cy="92" r="18" fill="#F7D000" opacity="0.9"/>
+                        <circle cx="80" cy="92" r="18" fill="url(#yolkGrad)"/>
+                        <defs>
+                            <radialGradient id="yolkGrad" cx="35%" cy="35%">
+                                <stop offset="0%" stop-color="#FFE84D"/>
+                                <stop offset="100%" stop-color="#E8840A"/>
+                            </radialGradient>
+                        </defs>
+                        <ellipse cx="74" cy="86" rx="5" ry="7" fill="#FFE84D" opacity="0.6"/>
+                    </svg>
+                    <span class="card-chip">🥚 Huevo</span>
+                </div>
+
+                <!-- AGUACATE -->
+                <div class="banner-card">
+                    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+                        <rect width="160" height="160" fill="#F0F8F0"/>
+                        <path d="M80 25 Q110 50 112 95 Q112 135 80 138 Q48 135 48 95 Q50 50 80 25Z" fill="#3d6b4f"/>
+                        <path d="M80 42 Q104 62 106 95 Q106 128 80 130 Q54 128 54 95 Q56 62 80 42Z" fill="#5A8A6A"/>
+                        <path d="M80 58 Q98 72 100 95 Q100 120 80 122 Q60 120 60 95 Q62 72 80 58Z" fill="#F0D898"/>
+                        <ellipse cx="80" cy="98" rx="22" ry="26" fill="#C9A84C"/>
+                        <ellipse cx="80" cy="98" rx="22" ry="26" fill="url(#seedGrad)"/>
+                        <defs>
+                            <radialGradient id="seedGrad" cx="40%" cy="35%">
+                                <stop offset="0%" stop-color="#D4A843"/>
+                                <stop offset="100%" stop-color="#8B6914"/>
+                            </radialGradient>
+                        </defs>
+                        <ellipse cx="74" cy="90" rx="6" ry="9" fill="#E8C96A" opacity="0.4"/>
+                    </svg>
+                    <span class="card-chip">🥑 Aguacate</span>
+                </div>
+
+                <!-- LECHUGA -->
+                <div class="banner-card">
+                    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+                        <rect width="160" height="160" fill="#EBF4EE"/>
+                        <ellipse cx="80" cy="95" rx="55" ry="45" fill="#6BCB77" opacity="0.3"/>
+                        <path d="M80 120 Q40 100 35 65 Q40 35 65 40 Q75 38 80 50 Q85 38 95 40 Q120 35 125 65 Q120 100 80 120Z" fill="#5A8A6A"/>
+                        <path d="M80 120 Q50 95 48 70 Q52 48 68 50 Q76 48 80 58 Q84 48 92 50 Q108 48 112 70 Q110 95 80 120Z" fill="#6BCB77"/>
+                        <path d="M80 120 Q58 98 58 78 Q62 58 74 60 Q79 58 80 65 Q81 58 86 60 Q98 58 102 78 Q102 98 80 120Z" fill="#7ADB87"/>
+                        <path d="M80 65 Q80 90 80 118" stroke="#5A8A6A" stroke-width="2" fill="none" opacity="0.5"/>
+                        <path d="M80 75 Q65 70 58 78" stroke="#5A8A6A" stroke-width="1.5" fill="none" opacity="0.4"/>
+                        <path d="M80 85 Q95 80 102 88" stroke="#5A8A6A" stroke-width="1.5" fill="none" opacity="0.4"/>
+                    </svg>
+                    <span class="card-chip">🥬 Lechuga</span>
+                </div>
+
+                <!-- Duplicado para loop infinito -->
+                <div class="banner-card">
+                    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+                        <rect width="160" height="160" fill="#FFF0ED"/>
+                        <ellipse cx="80" cy="90" rx="48" ry="46" fill="#E8472A"/>
+                        <path d="M60 88 Q80 72 100 88 Q80 110 60 88Z" fill="#C0392B" opacity="0.4"/>
+                        <rect x="77" y="42" width="6" height="22" rx="3" fill="#5A8A6A"/>
+                        <path d="M80 42 Q95 30 105 38" stroke="#5A8A6A" stroke-width="4" fill="none" stroke-linecap="round"/>
+                        <path d="M80 42 Q65 32 55 42" stroke="#5A8A6A" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="68" cy="80" rx="6" ry="10" fill="#FF7B6B" opacity="0.5" transform="rotate(-20 68 80)"/>
+                    </svg>
+                    <span class="card-chip">🍅 Tomate</span>
+                </div>
+                <div class="banner-card">
+                    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+                        <rect width="160" height="160" fill="#FFF6ED"/>
+                        <path d="M80 40 Q100 60 95 110 Q80 130 65 110 Q60 60 80 40Z" fill="#E8840A"/>
+                        <path d="M75 55 Q85 55 85 70" stroke="#D4881F" stroke-width="2" fill="none"/>
+                        <path d="M72 75 Q88 75 87 88" stroke="#D4881F" stroke-width="2" fill="none"/>
+                        <path d="M80 40 Q68 20 55 15" stroke="#5A8A6A" stroke-width="5" fill="none" stroke-linecap="round"/>
+                        <path d="M80 40 Q80 18 80 10" stroke="#5A8A6A" stroke-width="5" fill="none" stroke-linecap="round"/>
+                        <path d="M80 40 Q92 22 100 18" stroke="#5A8A6A" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    </svg>
+                    <span class="card-chip">🥕 Zanahoria</span>
+                </div>
+                <div class="banner-card">
+                    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+                        <rect width="160" height="160" fill="#FFFBE6"/>
+                        <ellipse cx="80" cy="85" rx="52" ry="46" fill="#F7D000"/>
+                        <defs><radialGradient id="lg2" cx="40%" cy="35%"><stop offset="0%" stop-color="#FFE84D"/><stop offset="100%" stop-color="#D4A843"/></radialGradient></defs>
+                        <ellipse cx="80" cy="85" rx="52" ry="46" fill="url(#lg2)"/>
+                        <ellipse cx="62" cy="72" rx="10" ry="16" fill="#FFE84D" opacity="0.5" transform="rotate(-30 62 72)"/>
+                        <circle cx="80" cy="40" r="4" fill="#5A8A6A"/>
+                        <path d="M80 39 Q88 28 96 30" stroke="#5A8A6A" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    </svg>
+                    <span class="card-chip">🍋 Limón</span>
+                </div>
+                <div class="banner-card">
+                    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+                        <rect width="160" height="160" fill="#F8F6F0"/>
+                        <ellipse cx="80" cy="95" rx="38" ry="42" fill="#F0EBE3"/>
+                        <ellipse cx="62" cy="88" rx="18" ry="28" fill="#EDE8E0" stroke="#D8D0C4" stroke-width="1.5"/>
+                        <ellipse cx="98" cy="88" rx="18" ry="28" fill="#EDE8E0" stroke="#D8D0C4" stroke-width="1.5"/>
+                        <ellipse cx="80" cy="82" rx="16" ry="30" fill="#F5F2EC" stroke="#D8D0C4" stroke-width="1.5"/>
+                        <rect x="77" y="30" width="6" height="20" rx="3" fill="#5A8A6A"/>
+                    </svg>
+                    <span class="card-chip">🧄 Ajo</span>
+                </div>
+                <div class="banner-card">
+                    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+                        <rect width="160" height="160" fill="#F0F8F0"/>
+                        <path d="M55 75 Q45 55 55 40 Q65 28 80 35 Q95 28 105 40 Q115 55 105 75 Q105 115 80 125 Q55 115 55 75Z" fill="#E8472A"/>
+                        <path d="M80 35 Q70 50 68 75 Q68 100 80 115" stroke="#C0392B" stroke-width="2" fill="none" opacity="0.5"/>
+                        <rect x="77" y="18" width="6" height="18" rx="3" fill="#5A8A6A"/>
+                        <path d="M80 18 Q92 8 100 14" stroke="#5A8A6A" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    </svg>
+                    <span class="card-chip">🌶 Pimentón</span>
+                </div>
+                <div class="banner-card">
+                    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+                        <rect width="160" height="160" fill="#FDF8EE"/>
+                        <ellipse cx="80" cy="88" rx="55" ry="42" fill="#D4A843" transform="rotate(-10 80 88)"/>
+                        <ellipse cx="58" cy="78" rx="12" ry="18" fill="#E8C96A" opacity="0.4" transform="rotate(-20 58 78)"/>
+                        <circle cx="65" cy="72" r="4" fill="#8B6914" opacity="0.6"/>
+                        <circle cx="95" cy="85" r="3" fill="#8B6914" opacity="0.5"/>
+                        <circle cx="80" cy="105" r="3.5" fill="#8B6914" opacity="0.5"/>
+                    </svg>
+                    <span class="card-chip">🥔 Papa</span>
+                </div>
+                <div class="banner-card">
+                    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+                        <rect width="160" height="160" fill="#FFFDF5"/>
+                        <ellipse cx="80" cy="88" rx="40" ry="50" fill="#F5F0E8" stroke="#E8D5A3" stroke-width="2"/>
+                        <circle cx="80" cy="92" r="18" fill="#F7D000"/>
+                        <defs><radialGradient id="yg2" cx="35%" cy="35%"><stop offset="0%" stop-color="#FFE84D"/><stop offset="100%" stop-color="#E8840A"/></radialGradient></defs>
+                        <circle cx="80" cy="92" r="18" fill="url(#yg2)"/>
+                        <ellipse cx="74" cy="86" rx="5" ry="7" fill="#FFE84D" opacity="0.6"/>
+                    </svg>
+                    <span class="card-chip">🥚 Huevo</span>
+                </div>
+                <div class="banner-card">
+                    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+                        <rect width="160" height="160" fill="#F0F8F0"/>
+                        <path d="M80 25 Q110 50 112 95 Q112 135 80 138 Q48 135 48 95 Q50 50 80 25Z" fill="#3d6b4f"/>
+                        <path d="M80 42 Q104 62 106 95 Q106 128 80 130 Q54 128 54 95 Q56 62 80 42Z" fill="#5A8A6A"/>
+                        <path d="M80 58 Q98 72 100 95 Q100 120 80 122 Q60 120 60 95 Q62 72 80 58Z" fill="#F0D898"/>
+                        <ellipse cx="80" cy="98" rx="22" ry="26" fill="#C9A84C"/>
+                        <defs><radialGradient id="sg2" cx="40%" cy="35%"><stop offset="0%" stop-color="#D4A843"/><stop offset="100%" stop-color="#8B6914"/></radialGradient></defs>
+                        <ellipse cx="80" cy="98" rx="22" ry="26" fill="url(#sg2)"/>
+                    </svg>
+                    <span class="card-chip">🥑 Aguacate</span>
+                </div>
+                <div class="banner-card">
+                    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" width="160" height="160">
+                        <rect width="160" height="160" fill="#EBF4EE"/>
+                        <path d="M80 120 Q40 100 35 65 Q40 35 65 40 Q75 38 80 50 Q85 38 95 40 Q120 35 125 65 Q120 100 80 120Z" fill="#5A8A6A"/>
+                        <path d="M80 120 Q50 95 48 70 Q52 48 68 50 Q76 48 80 58 Q84 48 92 50 Q108 48 112 70 Q110 95 80 120Z" fill="#6BCB77"/>
+                        <path d="M80 120 Q58 98 58 78 Q62 58 74 60 Q79 58 80 65 Q81 58 86 60 Q98 58 102 78 Q102 98 80 120Z" fill="#7ADB87"/>
+                        <path d="M80 65 Q80 90 80 118" stroke="#5A8A6A" stroke-width="2" fill="none" opacity="0.5"/>
+                    </svg>
+                    <span class="card-chip">🥬 Lechuga</span>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTENT -->
+    <main class="main-wrapper fade-up-2">
+        {% block contenido %}{% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="footer-dots">
+            <span style="background:var(--tomato)"></span>
+            <span style="background:var(--gold)"></span>
+            <span style="background:var(--sage)"></span>
+        </div>
+        <strong>El Rincón del Antojo</strong><br>
+        <span style="margin-top:0.4rem;display:block;">© 2026 · Recetas con alma</span>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Hamburger
+        const ham = document.getElementById('navHamburger');
+        const menu = document.getElementById('navMenu');
+        if (ham) ham.addEventListener('click', () => menu.classList.toggle('open'));
+
+        // Active link
+        document.querySelectorAll('.nav-menu a').forEach(a => {
+            if (a.href === location.href) a.classList.add('active');
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

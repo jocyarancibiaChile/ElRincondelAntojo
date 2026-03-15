@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Recetas — El Rincón del Antojo{% endblock %}
+
+{% block titulo %}
+<h1>Recetas</h1>
+<p>Explora y gestiona tu colección de recetas.</p>
+{% endblock %}
+
+{% block contenido %}
+
+<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:2rem;">
+    <div>
+        <div class="section-label">Colección</div>
+        <div class="section-title" style="margin-bottom:0;">Todas las recetas</div>
+    </div>
+    <a href="{% url 'receta_create' %}" class="btn-primary-elegant">+ Nueva receta</a>
+</div>
+
+<table class="table-elegant" id="tablaRecetas">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Tiempo (min)</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for receta in recetas %}
+        <tr>
+            <td style="font-weight:600;color:var(--ink);">{{ receta.nombre }}</td>
+            <td>{{ receta.descripcion }}</td>
+            <td><span class="badge-elegant">⏱ {{ receta.tiempo_minutos }} min</span></td>
+        </tr>
+        {% empty %}
+        <tr class="empty-row">
+            <td colspan="3">No hay recetas registradas aún. <a href="{% url 'receta_create' %}">Crea la primera</a>.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    $(document).ready(function () {
+        $('#tablaRecetas').DataTable({
+            pageLength: 10,
+            language: {
+                search: "Buscar:",
+                lengthMenu: "Mostrar _MENU_ recetas",
+                info: "Mostrando _START_ a _END_ de _TOTAL_ recetas",
+                infoEmpty: "Sin recetas disponibles",
+                infoFiltered: "(filtrado de _MAX_ recetas)",
+                zeroRecords: "No se encontraron recetas",
+                paginate: { first: "«", last: "»", next: "›", previous: "‹" }
+            }
+        });
+    });
+</script>
+{% endblock %}

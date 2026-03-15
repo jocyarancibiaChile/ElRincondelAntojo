@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalle — El Rincón del Antojo{% endblock %}
+
+{% block titulo %}
+<h1>Detalle de Receta</h1>
+<p>Información completa y composición.</p>
+{% endblock %}
+
+{% block contenido %}
+
+<div style="display:flex;gap:2rem;align-items:flex-start;flex-wrap:wrap;margin-bottom:2rem;">
+    <div>
+        <div class="section-label">Ficha</div>
+        <div class="section-title" style="margin-bottom:0;">{{ curso }}</div>
+    </div>
+    <a href="{% url 'receta_list' %}" class="btn-secondary-elegant" style="margin-top:auto;">← Volver</a>
+</div>
+
+<table class="table-elegant">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Tiempo (min)</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for receta in recetas %}
+        <tr>
+            <td style="font-weight:600;">{{ receta.nombre }}</td>
+            <td>{{ receta.descripcion }}</td>
+            <td><span class="badge-elegant">⏱ {{ receta.tiempo_minutos }}</span></td>
+        </tr>
+        {% empty %}
+        <tr class="empty-row">
+            <td colspan="3">No hay información disponible para esta receta.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

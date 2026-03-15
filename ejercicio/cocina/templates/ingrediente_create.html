@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Nuevo Ingrediente — El Rincón del Antojo{% endblock %}
+
+{% block titulo %}
+<h1>Nuevo Ingrediente</h1>
+<p>Agrega un ingrediente a tu despensa.</p>
+{% endblock %}
+
+{% block contenido %}
+
+<div style="display:flex;gap:3rem;align-items:flex-start;flex-wrap:wrap;">
+
+    <div class="form-card fade-up" style="flex:1;min-width:280px;">
+        <div class="section-label" style="margin-bottom:0.3rem;">Formulario</div>
+        <div class="section-title" style="font-size:1.5rem;margin-bottom:1.8rem;">Crear ingrediente</div>
+
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div style="display:flex;gap:1rem;margin-top:2rem;flex-wrap:wrap;">
+                <button type="submit" class="btn-primary-elegant">Guardar ingrediente</button>
+                <a href="{% url 'ingrediente_list' %}" class="btn-secondary-elegant">Cancelar</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- TIP LATERAL -->
+    <div style="flex:0 0 260px;background:linear-gradient(135deg,var(--sage),#3d6b4f);border-radius:14px;padding:2rem;color:rgba(255,255,255,0.9);font-size:0.88rem;line-height:1.7;box-shadow:0 6px 20px rgba(90,138,106,0.25);">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:600;color:var(--white);margin-bottom:1rem;">💡 Consejos</div>
+        <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:0.85rem;">
+            <li style="background:rgba(255,255,255,0.15);border-radius:8px;padding:0.6rem 0.9rem;">🏷️ El nombre debe ser claro y reconocible.</li>
+            <li style="background:rgba(255,255,255,0.15);border-radius:8px;padding:0.6rem 0.9rem;">📏 Especifica la unidad de medida (gr, ml, unidad, taza…).</li>
+            <li style="background:rgba(255,255,255,0.15);border-radius:8px;padding:0.6rem 0.9rem;">♻️ Los ingredientes se pueden reutilizar en varias recetas.</li>
+        </ul>
+    </div>
+
+</div>
+
+{% endblock %}
